@@ -76,6 +76,15 @@ function M.list_variables(file_path, callback)
       return
     end
 
+    -- The server reports resolution failures in the result payload. Do not
+    -- treat them as an authoritative empty variable list: vim_env.sync({})
+    -- would otherwise clear variables from the process environment.
+    if result and result.error then
+      notify.error(result.error)
+      callback({})
+      return
+    end
+
     local vars = {}
     if result and result.variables then
       vars = result.variables
